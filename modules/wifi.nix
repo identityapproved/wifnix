@@ -1,8 +1,18 @@
 { pkgs, ... }:
 
 let
-  mgmtInterface = "enp0s21f0u2u4";
   wifiInterface = "wlo1";
+
+  # Helpers live as real scripts in ../scripts and are read in here, not
+  # inlined. runtimeInputs pins their tools (iw was previously only on ambient
+  # PATH) so they work regardless of what else is installed.
+  helperTools = with pkgs; [ iproute2 iw util-linux ];
+  mkHelper = name:
+    pkgs.writeShellApplication {
+      inherit name;
+      runtimeInputs = helperTools;
+      text = builtins.readFile (../scripts + "/${name}.sh");
+    };
 in
 {
   # Keep the wired management path simple: DHCP on the USB Ethernet NIC.
@@ -34,45 +44,9 @@ in
     termshark
     hashcat
   ] ++ [
-    (pkgs.writeShellScriptBin "wifi-info" ''
-      set -eu
-
-      echo "== ip -br address =="
-      ip -br address || true
-      echo
-      echo "== management carrier (${mgmtInterface}) =="
-      ip -br link show "${mgmtInterface}" || true
-      echo
-      echo "== iw dev =="
-      iw dev || true
-      echo
-      echo "== rfkill =="
-      rfkill list || true
-    '')
-
-    (pkgs.writeShellScriptBin "wifi-mon-up" ''
-      set -eu
-      iface="''${1:-${wifiInterface}}"
-
-      ip link set "$iface" down
-      iw dev "$iface" set type monitor
-      ip link set "$iface" up
-
-      echo "[+] $iface is now in monitor mode"
-      iw dev "$iface" info
-    '')
-
-    (pkgs.writeShellScriptBin "wifi-mon-down" ''
-      set -eu
-      iface="''${1:-${wifiInterface}}"
-
-      ip link set "$iface" down
-      iw dev "$iface" set type managed
-      ip link set "$iface" up
-
-      echo "[+] $iface is now back in managed mode"
-      iw dev "$iface" info
-    '')
+    (mkHelper "wifi-info")
+    (mkHelper "wifi-mon-up")
+    (mkHelper "wifi-mon-down")
   ];
 
   systemd.tmpfiles.rules = [
