@@ -24,6 +24,16 @@
   services.getty.autologinUser = "identityapproved";
   systemd.oomd.enable = true;
 
+  # Headless lab box: never suspend. Ignore the lid and mask all sleep targets
+  # so neither logind nor anything else can power it down mid-session.
+  services.logind.lidSwitch = "ignore";
+  services.logind.lidSwitchExternalPower = "ignore";
+  services.logind.lidSwitchDocked = "ignore";
+  systemd.targets.sleep.enable = false;
+  systemd.targets.suspend.enable = false;
+  systemd.targets.hibernate.enable = false;
+  systemd.targets.hybrid-sleep.enable = false;
+
   users.users.identityapproved = {
     isNormalUser = true;
     description = "identityapproved";
