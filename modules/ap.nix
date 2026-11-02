@@ -12,9 +12,14 @@
   services.hostapd = {
     enable = true;
     radios.netgear_ = {
+      # One USB radio = one band at a time. 2.4 GHz is the right choice for a
+      # WPS target: WPS is a 2.4 GHz-era feature and that is where real
+      # consumer routers expose it. For other modules flip to band = "5g",
+      # channel = 36; true simultaneous dual-band needs a second AP adapter.
+      # 802.11n (wifi4) makes it behave like a real modern AP, not bare b/g.
       band = "2g";
       channel = 1;
-      countryCode = "UA";
+      wifi4.enable = true;
       networks.netgear_ = {
         ssid = "wps-lab";
         authentication = {
