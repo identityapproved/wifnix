@@ -1,3 +1,15 @@
 hardware-configuration.nix
 result
 secrets/ssh-keys.nix
+
+# Wi-Fi capture artifacts must never land in this repo.
+*.22000
+*.hccapx
+*.cap
+*.pcap
+*.pcapng
+*.pmkid
+
+# WireGuard / Proton configs stay outside the repo (see modules/vpn.nix).
+wg-*.conf
+*.conf.local
