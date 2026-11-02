@@ -20,6 +20,10 @@
       band = "2g";
       channel = 1;
       wifi4.enable = true;
+      # Most permissive regdomain in wireless-regdb: full 2.4/5 GHz width, 1 W,
+      # no DFS/indoor limits. Deliberately NOT the real location, so it leaks
+      # nothing in this public repo while keeping every channel available.
+      countryCode = "BO";
       networks.netgear_ = {
         ssid = "wps-lab";
         authentication = {
