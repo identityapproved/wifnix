@@ -15,6 +15,7 @@ in
     ./modules/tmux.nix
     ./modules/ssh.nix
     ./modules/wifi.nix
+    ./modules/ap.nix
     ./modules/docker.nix
     ./modules/k3s.nix
   ];
