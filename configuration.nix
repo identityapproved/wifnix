@@ -16,6 +16,7 @@ in
     ./modules/ssh.nix
     ./modules/wifi.nix
     ./modules/ap.nix
+    ./modules/vpn.nix
     ./modules/docker.nix
     ./modules/k3s.nix
   ];
