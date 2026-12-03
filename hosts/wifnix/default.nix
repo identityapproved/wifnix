@@ -31,9 +31,8 @@ in
   users.users.${config.wifnix.user} = {
     uid = 1000;
     home = "/home/enrollee";
+    openssh.authorizedKeys.keys = sshKeys;
   };
-
-  users.users.${config.wifnix.user}.openssh.authorizedKeys.keys = sshKeys;
 
   system.stateVersion = "25.05";
 }
