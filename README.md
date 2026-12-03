@@ -2,21 +2,17 @@
 	wifnix
 </h3>
 
-<p align="center">
+<p align="center"><em>
 	One flake that turns a box into a wifi auditing rig: recon, monitor mode,
 	a WPS-weak lab AP to practise on, handshake/PMKID capture, cracking, VPN and
 	stealth &mdash; all declarative, all driven by a handful of options.
-</p>
+</em></p>
 
 This is my own rig, built to replicate and automate wifi techniques on hardware
 I own. It is a standalone project, not tied to any course or lab service. Use it
 only against networks you own or are authorized to test.
 
-## (╭ರ_•́) Preview
-
-> TODO: preview.png (a survey + wifi-mon-up run)
-
-## ⿻ Requirements
+## (｡ᵕ °ㅁ° ).ᐟ.ᐟ.ᐟ Requirements
 
 - NixOS with flakes enabled.
 - A wifi card that does **monitor mode + injection** (the attacker card).
@@ -108,6 +104,6 @@ architecture is in [docs/explanation.md](docs/explanation.md).
   tools wifnix wires together.
 - wifite2, airgeddon &mdash; benchmarks for the automation to come.
 
-## ⎙ License
+## (╭ರ_•́) License
 
-> TODO: choose and add a LICENSE file.
+wifnix is licensed under the GPL-3.0. Check the [LICENSE](LICENSE) file for more details.
