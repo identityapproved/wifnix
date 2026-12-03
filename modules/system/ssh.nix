@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 
 {
   services.openssh = {
@@ -7,7 +7,7 @@
     openFirewall = true;
 
     settings = {
-      AllowUsers = [ "identityapproved" ];
+      AllowUsers = [ config.wifnix.user ];
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";

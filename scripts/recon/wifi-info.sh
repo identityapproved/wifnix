@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Quick radio / link overview for the wifi lab box.
+# Quick radio / link overview for the wifi box.
 # Read into the `wifi-info` command by modules/wifi.nix; PATH is injected there.
 set -eu
 

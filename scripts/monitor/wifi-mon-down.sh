@@ -6,6 +6,9 @@ set -eu
 iface="${1:-wlo1}"
 
 ip link set "$iface" down
+# Restore the burned-in MAC that wifi-mon-up randomized, so managed mode is
+# back to a clean, known state.
+macchanger -p "$iface"
 iw dev "$iface" set type managed
 ip link set "$iface" up
 

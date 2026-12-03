@@ -1,31 +1,30 @@
 { pkgs, ... }:
 
 # Outbound privacy. vpn-up picks a random WireGuard config from /etc/wireguard
-# and brings it up under a fixed, provider-agnostic interface (vpn0), so you can
-# keep any number of provider configs there under their own names with nothing
-# to rename or relink. The scripts live in ../scripts and are read in here, not
-# inlined. Secrets stay off the repo and off the nix store (the chosen config
-# is copied to tmpfs for the run).
+# and brings it up under a fixed, provider-agnostic interface (vpn0), so any
+# number of provider configs can sit there under their own names with nothing to
+# rename or relink. Secrets stay off the repo and off the nix store (the chosen
+# config is copied to tmpfs for the run).
 #
 # The service is defined but NOT autostarted: run `sudo vpn-up` (or
 # `systemctl start vpn`) to test first, then add wantedBy to enable at boot.
 #
-# MAC: real per-connection randomization on wifi only; wired keeps its
-# permanent MAC. (The AP netgear_ and attacker wlo1 are unmanaged, so randomize
-# those per-use with macchanger / hostapd `bssid`.)
+# MAC: the wired management link keeps its permanent MAC (stable ssh path).
+# Both wireless radios are unmanaged (see interfaces.nix) and anonymized
+# per-use instead (ap.nix preStart, wifi-mon-up).
 let
   deps = with pkgs; [ wireguard-tools iproute2 iptables openresolv coreutils findutils ];
 
   vpnUp = pkgs.writeShellApplication {
     name = "vpn-up";
     runtimeInputs = deps;
-    text = builtins.readFile ../scripts/vpn-up.sh;
+    text = builtins.readFile ../../scripts/vpn/vpn-up.sh;
   };
 
   vpnDown = pkgs.writeShellApplication {
     name = "vpn-down";
     runtimeInputs = deps;
-    text = builtins.readFile ../scripts/vpn-down.sh;
+    text = builtins.readFile ../../scripts/vpn/vpn-down.sh;
   };
 in
 {
@@ -44,7 +43,6 @@ in
     };
   };
 
-  networking.networkmanager.wifi.macAddress = "random";
   networking.networkmanager.ethernet.macAddress = "permanent";
 
   environment.systemPackages = [ vpnUp vpnDown pkgs.macchanger ];

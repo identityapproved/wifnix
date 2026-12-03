@@ -6,6 +6,9 @@ set -eu
 iface="${1:-wlo1}"
 
 ip link set "$iface" down
+# Anonymize the attacker card before it goes on air: fresh random real-vendor
+# MAC each session, so monitor/injection never leaks the burned-in address.
+macchanger -A "$iface"
 iw dev "$iface" set type monitor
 ip link set "$iface" up
 

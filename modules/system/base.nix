@@ -1,7 +1,7 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 
 {
-  networking.hostName = "nixos";
+  networking.hostName = "wifnix";
 
   networking.networkmanager.enable = true;
 
@@ -21,24 +21,32 @@
     LC_TIME = "uk_UA.UTF-8";
   };
 
-  services.getty.autologinUser = "identityapproved";
+  services.getty.autologinUser = config.wifnix.user;
   systemd.oomd.enable = true;
 
-  # Headless lab box: never suspend. Ignore the lid and mask all sleep targets
+  # Headless box: never suspend. Ignore the lid and mask all sleep targets
   # so neither logind nor anything else can power it down mid-session.
-  services.logind.lidSwitch = "ignore";
-  services.logind.lidSwitchExternalPower = "ignore";
-  services.logind.lidSwitchDocked = "ignore";
+  services.logind.settings.Login = {
+    HandleLidSwitch = "ignore";
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitchDocked = "ignore";
+  };
   systemd.targets.sleep.enable = false;
   systemd.targets.suspend.enable = false;
   systemd.targets.hibernate.enable = false;
   systemd.targets.hybrid-sleep.enable = false;
 
-  users.users.identityapproved = {
+  users.users.${config.wifnix.user} = {
     isNormalUser = true;
-    description = "identityapproved";
+    description = "wifnix operator";
     extraGroups = [ "wheel" "networkmanager" "docker" ];
   };
+
+  # Fully declarative accounts: no imperatively-created users, and the old
+  # pre-rename account is retired on switch (frees its uid). Safe here -- SSH is
+  # key-only and the console autologs the operator, so there are no passwords to
+  # manage declaratively.
+  users.mutableUsers = false;
 
   programs.zsh.enable = true;
   users.defaultUserShell = pkgs.zsh;
