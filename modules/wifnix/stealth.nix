@@ -16,7 +16,9 @@ let
 in
 {
   # Keep the journal in RAM only, so a power-off leaves no on-disk log trail.
-  services.journald.extraConfig = lib.mkIf cfg.stealth.volatileLogs "Storage=volatile";
+  services.journald.settings = lib.mkIf cfg.stealth.volatileLogs {
+    Journal.Storage = "volatile";
+  };
 
   environment.systemPackages = [ wifnixClean ];
 }
