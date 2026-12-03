@@ -12,8 +12,8 @@ changing values, not code.
 - `hosts/<name>/` is one machine: its `hardware-configuration.nix`, its secrets,
   and the `wifnix.*` option values for its hardware. Nothing hardware-specific
   lives anywhere else.
-- `modules/system/` is generic host config (users, ssh, shell, networking,
-  docker, k3s). It knows nothing about wifi.
+- `modules/system/` is generic host config (users, ssh, shell, networking;
+  docker and k3s ship but are disabled by default). It knows nothing about wifi.
 - `modules/wifnix/` is the platform. `options.nix` declares the knobs; each
   other file is one capability that reads `config.wifnix.*`.
 - `scripts/<group>/` holds the helper scripts, grouped by capability.
