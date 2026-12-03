@@ -1,5 +1,5 @@
 <h3 align="center">
-	wifnix &mdash; a NixOS wifi-pentesting platform, inspired by <a href="https://github.com/">wiflux</a>
+	wifnix
 </h3>
 
 <p align="center">
@@ -11,8 +11,6 @@
 This is my own rig, built to replicate and automate wifi techniques on hardware
 I own. It is a standalone project, not tied to any course or lab service. Use it
 only against networks you own or are authorized to test.
-
-> TODO: wiflux link above once the upstream repo URL is pinned.
 
 ## (╭ರ_•́) Preview
 
@@ -84,7 +82,7 @@ override.
 | Evil-twin / rogue AP | planned |
 | Layer-2 mesh | planned |
 | Quick NAT hotspot | planned |
-| wiflux-style orchestrator | planned |
+| one-command orchestrator | planned |
 
 Options are documented in [docs/reference.md](docs/reference.md); the
 architecture is in [docs/explanation.md](docs/explanation.md).
@@ -93,7 +91,7 @@ architecture is in [docs/explanation.md](docs/explanation.md).
 
 - Layer-2 mesh (batman-adv / 802.11s) and a quick NAT hotspot.
 - Evil-twin via `hostapd-mana` / `bettercap`.
-- A wiflux-style orchestrator over the stack (script vs native TBD).
+- A one-command orchestrator over the stack (script vs native TBD).
 - Travel-router targets as portable hardware: GL.iNet MT3000, Cudy TR3000.
 
 ## ❏ Documentation
@@ -105,7 +103,7 @@ architecture is in [docs/explanation.md](docs/explanation.md).
 
 ## ⎙ Credits
 
-- [wiflux](https://github.com/) &mdash; the orchestrator this project takes after.
+- wiflux &mdash; the orchestrator this project takes after.
 - aircrack-ng, hcxdumptool/hcxtools, reaver, pixiewps, bully, hashcat &mdash; the
   tools wifnix wires together.
 - wifite2, airgeddon &mdash; benchmarks for the automation to come.
