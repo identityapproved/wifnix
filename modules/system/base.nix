@@ -39,7 +39,7 @@
   users.users.${config.wifnix.user} = {
     isNormalUser = true;
     description = "wifnix operator";
-    extraGroups = [ "wheel" "networkmanager" "docker" ];
+    extraGroups = [ "wheel" "networkmanager" ];  # add "docker" back with docker.nix
   };
 
   # Fully declarative accounts: no imperatively-created users, and the old

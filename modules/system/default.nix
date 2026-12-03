@@ -12,7 +12,9 @@
     ./neovim.nix
     ./networking.nix
     ./packages.nix
-    ./docker.nix
-    ./k3s.nix
+    # Disabled: container runtimes that create veth/bridge interfaces not
+    # needed on wifnix. Re-add with the "docker" group in base.nix to restore.
+    # ./docker.nix
+    # ./k3s.nix
   ];
 }
