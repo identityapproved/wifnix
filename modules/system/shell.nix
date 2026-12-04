@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 
 {
   programs.zsh = {
@@ -33,4 +33,10 @@
   };
 
   users.defaultUserShell = pkgs.zsh;
+
+  # zsh runs zsh-newuser-install whenever ~/.zshrc is missing; config lives in
+  # /etc/zshrc, so seed an empty one. "f" only creates, never overwrites.
+  systemd.tmpfiles.rules =
+    let u = config.users.users.${config.wifnix.user}; in
+    [ "f ${u.home}/.zshrc 0644 ${u.name} ${u.group} -" ];
 }
