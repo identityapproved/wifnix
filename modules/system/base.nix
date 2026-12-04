@@ -5,21 +5,11 @@
 
   networking.networkmanager.enable = true;
 
-  time.timeZone = "Europe/Kyiv";
+  # Neutral on purpose: a public repo and a pentest box should not reveal
+  # where the operator is. UTC clock, plain en_US locale throughout.
+  time.timeZone = "UTC";
 
   i18n.defaultLocale = "en_US.UTF-8";
-
-  i18n.extraLocaleSettings = {
-    LC_ADDRESS = "uk_UA.UTF-8";
-    LC_IDENTIFICATION = "uk_UA.UTF-8";
-    LC_MEASUREMENT = "uk_UA.UTF-8";
-    LC_MONETARY = "uk_UA.UTF-8";
-    LC_NAME = "uk_UA.UTF-8";
-    LC_NUMERIC = "uk_UA.UTF-8";
-    LC_PAPER = "uk_UA.UTF-8";
-    LC_TELEPHONE = "uk_UA.UTF-8";
-    LC_TIME = "uk_UA.UTF-8";
-  };
 
   services.getty.autologinUser = config.wifnix.user;
   systemd.oomd.enable = true;
@@ -52,6 +42,10 @@
   # access is already gated by the SSH key and the physical console. Without
   # this, mutableUsers = false locks the password and sudo-over-ssh dies.
   security.sudo.wheelNeedsPassword = false;
+
+  # root is locked too, so the initrd emergency shell must not ask for it;
+  # otherwise a failed root mount leaves no shell at all. Console only.
+  boot.initrd.systemd.emergencyAccess = true;
 
   programs.zsh.enable = true;
   users.defaultUserShell = pkgs.zsh;
