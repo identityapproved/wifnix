@@ -21,9 +21,11 @@
       connection = {
         id = "switch-direct";
         type = "ethernet";
-        interface-name = "enp0s21f0u2u4"; # pin by mac-address if the USB name drifts
         autoconnect = true;
       };
+      # Bind to whatever wired NIC exists: a USB adapter's name follows the
+      # port it is plugged into, so a fixed interface-name breaks on replug.
+      match.interface-name = "en*";
       ipv4 = {
         method = "auto";
         route-metric = 700;

@@ -27,8 +27,7 @@ Goal: get the wifnix platform running on a NixOS machine you control.
    ```
 
    In `hosts/myhost/default.nix` set the `wifnix.*` values for your hardware
-   (`attackerInterface`, `ap.interface`, `ap.driver`, `mgmtInterface`,
-   `regDomain`). Drop your real `hardware-configuration.nix` into
+   (`attackerInterface`, `ap.interface`, `ap.driver`, `regDomain`). Drop your real `hardware-configuration.nix` into
    `hosts/myhost/` and put your ssh public key in
    `hosts/myhost/secrets/ssh-keys.nix` (gitignored; see the `.example`).
 

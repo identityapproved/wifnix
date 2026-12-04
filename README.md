@@ -61,7 +61,7 @@ override.
 | :--- | :--- | :--- |
 | Attacker card | managed / monitor / injection | `wifnix.attackerInterface` |
 | AP radio | hostapd AP + WPS | `wifnix.ap.interface`, `wifnix.ap.driver` |
-| Management | wired, permanent MAC | `wifnix.mgmtInterface` |
+| Management | wired, permanent MAC | any `en*` NIC (auto) |
 
 ### Supported modes
 

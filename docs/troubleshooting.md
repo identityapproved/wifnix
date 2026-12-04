@@ -61,6 +61,6 @@ sudo wifi-survey <iface>
 
 Cause: management was going over a wireless link.
 
-Fix: use the wired `wifnix.mgmtInterface` for ssh. It keeps its permanent MAC
+Fix: use the wired link (the `switch-direct` profile) for ssh. It keeps its permanent MAC
 and stays NetworkManager-managed on purpose, so it survives the radios changing
 mode. See [explanation.md](explanation.md#stealth-model).

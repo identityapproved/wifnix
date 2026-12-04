@@ -10,7 +10,6 @@ interface name, regdomain or path is hardcoded in `modules/wifnix/`.
 | :--- | :--- | :--- | :--- |
 | `wifnix.user` | str | `enrollee` | Primary account name. Neutral by default so the built system carries no personal identity. |
 | `wifnix.attackerInterface` | str | `wlo1` | Card used for attacks (managed / monitor / injection). |
-| `wifnix.mgmtInterface` | str | `enp0s21f0u2u4` | Wired management interface, the ssh lifeline; keeps its permanent MAC. |
 | `wifnix.regDomain` | str | `BO` | Wireless regulatory domain. BO is the most permissive in wireless-regdb and non-locating. |
 | `wifnix.ap.interface` | str | `netgear_` | AP radio interface name (assigned by the udev rename). |
 | `wifnix.ap.driver` | str | `mt76x2u` | Kernel driver of the AP USB radio, matched by udev to rename the interface. |

@@ -16,12 +16,6 @@
       description = "Wireless card used for attacks (managed / monitor / injection).";
     };
 
-    mgmtInterface = lib.mkOption {
-      type = lib.types.str;
-      default = "enp0s21f0u2u4";
-      description = "Wired management interface, the ssh lifeline; keeps its permanent MAC.";
-    };
-
     regDomain = lib.mkOption {
       type = lib.types.str;
       default = "BO";

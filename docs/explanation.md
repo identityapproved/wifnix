@@ -23,7 +23,9 @@ changing values, not code.
 The old config hardcoded `wlo1`, `netgear_` and `enp0s21f0u2u4` across several
 modules. Moving them into `wifnix.*` options means a second machine with
 different adapters only needs its own `hosts/<name>/` entry; the capability
-modules are untouched. That is the whole extensibility story: the platform is
+modules are untouched. The wired management link needs no option at all:
+the `switch-direct` profile matches any `en*` NIC, because a USB adapter's
+name changes with the port it is plugged into. That is the whole extensibility story: the platform is
 hardware-agnostic, the host entry supplies the facts.
 
 ## How scripts get host values
@@ -58,6 +60,6 @@ those, scripts take an interface argument.
 ## Example: adding a second box
 
 Copy `hosts/wifnix` to `hosts/laptop`, set its `wifnix.attackerInterface`,
-`wifnix.ap.*` and `wifnix.mgmtInterface` to that laptop's adapters, drop in its
+and `wifnix.ap.*` to that laptop's adapters, drop in its
 `hardware-configuration.nix`, and add `nixosConfigurations.laptop` to
 `flake.nix`. The platform modules do not change.

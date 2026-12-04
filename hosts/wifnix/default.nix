@@ -17,7 +17,6 @@ in
   # What this box physically is. Other hosts override these.
   wifnix = {
     attackerInterface = "wlo1";          # managed/monitor/injection card
-    mgmtInterface = "enp0s21f0u2u4";     # wired ssh lifeline (keeps permanent MAC)
     regDomain = "BO";                    # most permissive, non-locating
     ap = {
       interface = "netgear_";            # AP radio (renamed by udev)
