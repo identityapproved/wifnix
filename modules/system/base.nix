@@ -48,6 +48,11 @@
   # manage declaratively.
   users.mutableUsers = false;
 
+  # Because the operator has no declarative password, sudo must not demand one;
+  # access is already gated by the SSH key and the physical console. Without
+  # this, mutableUsers = false locks the password and sudo-over-ssh dies.
+  security.sudo.wheelNeedsPassword = false;
+
   programs.zsh.enable = true;
   users.defaultUserShell = pkgs.zsh;
 
