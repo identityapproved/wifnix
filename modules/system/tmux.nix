@@ -3,7 +3,7 @@
 {
   programs.tmux = {
     enable = true;
-    shortcut = "a";
+    shortcut = "Space";      # prefix C-Space
     terminal = "tmux-256color";
     keyMode = "vi";          # mode-keys vi for copy-mode nav
     historyLimit = 50000;    # bigger scrollback since tmux owns the screen

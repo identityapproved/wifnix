@@ -19,6 +19,7 @@
         "docker"
         "tmux"
         "docker-compose"
+        "vi-mode"
       ];
     };
 
