@@ -61,6 +61,54 @@ sudo wifi-survey <iface>
 
 Cause: management was going over a wireless link.
 
-Fix: use the wired link (the `switch-direct` profile) for ssh. It keeps its permanent MAC
-and stays NetworkManager-managed on purpose, so it survives the radios changing
-mode. See [explanation.md](explanation.md#stealth-model).
+Fix: use the wired link (the `switch-direct` profile) for ssh. It keeps its
+permanent MAC and stays NetworkManager-managed on purpose, so it survives the
+radios changing mode. See [explanation.md](explanation.md#stealth-model).
+
+## Build fails: "Path '.../ssh-keys.nix' does not exist in Git repository"
+
+Cause: the key file is gitignored and not staged, so the flake cannot see it.
+A `git reset --hard` also deletes a staged copy.
+
+Fix: recreate it (the running system holds the key) and stage it:
+
+```sh
+printf '[ "%s" ]\n' \
+  "$(cat /etc/ssh/authorized_keys.d/enrollee)" \
+  > hosts/<host>/secrets/ssh-keys.nix
+git add -f hosts/<host>/secrets/ssh-keys.nix
+```
+
+Update with `git pull --ff-only` from then on (see
+[deploy.md](deploy.md#update)).
+
+## Boot drops to emergency mode: "Dependency failed for /sysroot"
+
+Cause: `hardware-configuration.nix` names a filesystem UUID that no longer
+exists, typically after a reinstall recreated the filesystems.
+
+Fix: hold Space at boot, pick the last generation that worked, then point
+`fileSystems` at labels (`/dev/disk/by-label/nixos`, `/dev/disk/by-label/BOOT`)
+and switch. Check before switching:
+
+```sh
+grep by- hosts/<host>/hardware-configuration.nix
+```
+
+Verify: only `by-label` lines, and the new generation boots.
+
+## The wired link stays "disconnected"
+
+Cause: NetworkManager makes no default wired profile here
+(`no-auto-default = "*"`), so only `switch-direct` can configure it. It
+matches any `en*` interface; an older config pinned one USB-adapter name,
+which changes with the port.
+
+Fix: rebuild from current `main`. To get online first, at the console:
+
+```sh
+sudo nmcli connection modify switch-direct \
+  connection.interface-name <iface>
+sudo nmcli connection up switch-direct
+```
+

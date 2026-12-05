@@ -27,9 +27,22 @@ Goal: get the wifnix platform running on a NixOS machine you control.
    ```
 
    In `hosts/myhost/default.nix` set the `wifnix.*` values for your hardware
-   (`attackerInterface`, `ap.interface`, `ap.driver`, `regDomain`). Drop your real `hardware-configuration.nix` into
-   `hosts/myhost/` and put your ssh public key in
-   `hosts/myhost/secrets/ssh-keys.nix` (gitignored; see the `.example`).
+   (`attackerInterface`, `ap.interface`, `ap.driver`, `regDomain`). Drop your
+   real `hardware-configuration.nix` into `hosts/myhost/` and put your ssh
+   public key in `hosts/myhost/secrets/ssh-keys.nix` (gitignored; see the
+   `.example`).
+
+   Mount filesystems by label (`/dev/disk/by-label/nixos`,
+   `/dev/disk/by-label/BOOT`), not by UUID: a reinstall that recreates them
+   with `mkfs.ext4 -L nixos` and `mkfs.fat -n BOOT` then needs no edit, while
+   a stale UUID leaves the box unbootable.
+
+   A flake only sees files git tracks or has staged, so stage the gitignored
+   key file once (it stays out of every commit unless you commit it):
+
+   ```sh
+   git add -f hosts/myhost/secrets/ssh-keys.nix
+   ```
 
 3. Register it in `flake.nix`:
 
@@ -53,6 +66,32 @@ Goal: get the wifnix platform running on a NixOS machine you control.
    sudo nixos-rebuild switch --flake .#myhost
    ```
 
+## Update
+
+```sh
+git pull --ff-only
+sudo nixos-rebuild switch --flake .#myhost
+```
+
+Use `git pull --ff-only`, never `git reset --hard origin/main`: the reset
+deletes the staged `ssh-keys.nix` and restores tracked files over your local
+copies, and the next build fails or, worse, boots with the wrong hardware
+config. `pull --ff-only` keeps the staged file and refuses rather than
+overwrite.
+
+## VPN configs
+
+`vpn-up` picks a random `*.conf` from `/etc/wireguard` and brings it up as
+`vpn0`. The configs hold private keys, so they are never in the repo; copy
+them in by hand, root-owned and mode 600:
+
+```sh
+sudo install -m600 -o root -g root ~/wg-*.conf /etc/wireguard/
+rm ~/wg-*.conf
+```
+
+No rebuild is needed; the next `vpn-up` sees them.
+
 ## Taking over an existing box
 
 To rename an existing operator account (e.g. `olduser` -> `enrollee`) and keep
@@ -72,6 +111,19 @@ sudo mv /home/olduser /home/enrollee
 ```
 
 Because the uid is unchanged, the moved files are already owned by `enrollee`.
+
+## Access without passwords
+
+No account has a password: ssh is key-only, the console autologs the operator,
+`sudo` needs no password for `wheel`, and root is locked. A failed boot still
+gives a console root shell (`boot.initrd.systemd.emergencyAccess`). If you add
+a declarative password instead, keep `users.mutableUsers = false` paired with
+`hashedPasswordFile`; with neither, the switch locks every way to escalate.
+Before closing the session that ran a switch, check a second login path:
+
+```sh
+ssh <box> 'sudo -n true && echo SUDO_OK'
+```
 
 ## Verify
 

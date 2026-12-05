@@ -25,8 +25,9 @@ modules. Moving them into `wifnix.*` options means a second machine with
 different adapters only needs its own `hosts/<name>/` entry; the capability
 modules are untouched. The wired management link needs no option at all:
 the `switch-direct` profile matches any `en*` NIC, because a USB adapter's
-name changes with the port it is plugged into. That is the whole extensibility story: the platform is
-hardware-agnostic, the host entry supplies the facts.
+name changes with the port it is plugged into. That is the whole
+extensibility story: the platform is hardware-agnostic, the host entry
+supplies the facts.
 
 ## How scripts get host values
 
