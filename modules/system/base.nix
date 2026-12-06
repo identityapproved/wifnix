@@ -51,4 +51,7 @@
   users.defaultUserShell = pkgs.zsh;
 
   environment.enableAllTerminfo = true;
+
+  # Flake repo: enable the modern nix CLI (nixos-rebuild --flake, nix run).
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 }
