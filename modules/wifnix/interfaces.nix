@@ -22,8 +22,14 @@ in
   # that common layout needs no radio config. When the heuristic is wrong (two
   # USB radios, no built-in, ...), set autoAssignRadios = false and supply your
   # own rules in hosts/<name>/hardware-local.nix.
+  #
+  # SUBSYSTEMS matches ANY parent in the chain, and a USB radio's chain runs up
+  # through the USB host controller, which sits on PCI - so a USB radio matches
+  # SUBSYSTEMS=="pci" too. The PCI rule must exclude anything with a USB parent
+  # (SUBSYSTEMS!="usb"), or the USB radio matches both rules, loses the name race
+  # to the real PCI radio, and falls back to its kernel name.
   services.udev.extraRules = lib.optionalString cfg.autoAssignRadios ''
     SUBSYSTEM=="net", ACTION=="add", ENV{DEVTYPE}=="wlan", SUBSYSTEMS=="usb", NAME="${usbName}"
-    SUBSYSTEM=="net", ACTION=="add", ENV{DEVTYPE}=="wlan", SUBSYSTEMS=="pci", NAME="${pciName}"
+    SUBSYSTEM=="net", ACTION=="add", ENV{DEVTYPE}=="wlan", SUBSYSTEMS=="pci", SUBSYSTEMS!="usb", NAME="${pciName}"
   '';
 }
