@@ -1,8 +1,12 @@
 { pkgs, config, ... }:
 
-# Monitor-mode toggles for the attacker card. The scripts default to
-# wifnix.attackerInterface (injected at build time, overridable by argument) and
-# anonymize the card on the way up, restoring the burned-in MAC on the way down.
+# Monitor-mode toggles for the attacker card. wifi-mon-up creates a dedicated
+# monitor vif (mon0) on the card's radio, randomizes the MAC, and leaves the
+# base interface down; wifi-mon-down removes the vif and restores the burned-in
+# MAC. A separate vif is what mt76 and similar drivers need - their monitor RX
+# is dead when the primary interface itself is flipped to monitor. The scripts
+# default to wifnix.attackerInterface (injected at build time, overridable by
+# argument).
 let
   cfg = config.wifnix;
   tools = with pkgs; [ iproute2 iw macchanger coreutils ];
