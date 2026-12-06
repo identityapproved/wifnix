@@ -26,9 +26,12 @@ Goal: get the wifnix platform running on a NixOS machine you control.
    cp -r hosts/wifnix hosts/myhost
    ```
 
-   In `hosts/myhost/default.nix` set the `wifnix.*` values for your hardware
-   (`attackerInterface`, `ap.interface`, `ap.driver`, `regDomain`). Drop your
-   real `hardware-configuration.nix` into `hosts/myhost/` and put your ssh
+   In `hosts/myhost/default.nix` set `wifnix.regDomain` for your location. The
+   two radios are assigned automatically by bus (USB = attacker, built-in = AP),
+   so no radio options are needed for the common layout; use
+   `wifnix.swapRadioRoles = true` to make the built-in card the attacker, or a
+   `hardware-local.nix` for anything more specific (see the `.example`). Drop
+   your real `hardware-configuration.nix` into `hosts/myhost/` and put your ssh
    public key in `hosts/myhost/secrets/ssh-keys.nix` (gitignored; see the
    `.example`).
 

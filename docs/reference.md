@@ -9,10 +9,11 @@ interface name, regdomain or path is hardcoded in `modules/wifnix/`.
 | Option | Type | Default | Meaning |
 | :--- | :--- | :--- | :--- |
 | `wifnix.user` | str | `enrollee` | Primary account name. Neutral by default so the built system carries no personal identity. |
-| `wifnix.attackerInterface` | str | `wlo1` | Card used for attacks (managed / monitor / injection). |
+| `wifnix.attackerInterface` | str | `wlan_atk` | Role name of the attack card (managed / monitor / injection). A stable name, not a device; tooling targets it so swapping hardware changes no command. |
+| `wifnix.ap.interface` | str | `wlan_ap` | Role name of the radio that hosts the lab AP. |
+| `wifnix.autoAssignRadios` | bool | `true` | Assign the role names by bus: USB wireless = attacker, built-in PCI = AP. |
+| `wifnix.swapRadioRoles` | bool | `false` | Invert the bus-to-role mapping (built-in = attacker, USB = AP). Names stay put; the physical cards trade places. |
 | `wifnix.regDomain` | str | `BO` | Wireless regulatory domain. BO is the most permissive in wireless-regdb and non-locating. |
-| `wifnix.ap.interface` | str | `netgear_` | AP radio interface name (assigned by the udev rename). |
-| `wifnix.ap.driver` | str | `mt76x2u` | Kernel driver of the AP USB radio, matched by udev to rename the interface. |
 | `wifnix.paths.root` | str | `/srv/wifi` | Root for captures, handshakes, wordlists and logs. |
 | `wifnix.stealth.macRandomization` | bool | `true` | Randomize wireless MACs per use (AP preStart and `wifi-mon-up`). |
 | `wifnix.stealth.volatileLogs` | bool | `true` | Keep the systemd journal in RAM only (`Storage=volatile`). |
@@ -22,6 +23,18 @@ interface name, regdomain or path is hardcoded in `modules/wifnix/`.
 With `wifnix.paths.root = "/srv/wifi"` (the default), `storage.nix` creates
 `/srv/wifi/{captures,handshakes,wordlists,logs}`, mode 0750, owned by the
 operator.
+
+### Radio assignment
+
+With `autoAssignRadios = true` (the default), `interfaces.nix` writes two udev
+rules that name the USB wireless radio `wlan_atk` (attacker) and the built-in
+PCI radio `wlan_ap` (AP). Any host with that common layout needs no radio
+config. `swapRadioRoles = true` flips which bus gets which name.
+
+When the heuristic does not fit (two USB radios, no built-in radio, pinning by
+MAC), set `autoAssignRadios = false` and add your own udev rules in
+`hosts/<name>/hardware-local.nix` (gitignored; `git add -f` it so the flake sees
+it). See `hosts/wifnix/hardware-local.example.nix`.
 
 ## Commands
 

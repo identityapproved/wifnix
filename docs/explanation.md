@@ -20,14 +20,31 @@ changing values, not code.
 
 ## Why options instead of hardcoded names
 
-The old config hardcoded `wlo1`, `netgear_` and `enp0s21f0u2u4` across several
-modules. Moving them into `wifnix.*` options means a second machine with
-different adapters only needs its own `hosts/<name>/` entry; the capability
-modules are untouched. The wired management link needs no option at all:
+The old config hardcoded specific interface names across several modules.
+Moving them into `wifnix.*` options (and assigning the radios by bus, below)
+means a second machine with different adapters only needs its own
+`hosts/<name>/` entry; the capability modules are untouched. The wired management link needs no option at all:
 the `switch-direct` profile matches any `en*` NIC, because a USB adapter's
 name changes with the port it is plugged into. That is the whole
 extensibility story: the platform is hardware-agnostic, the host entry
 supplies the facts.
+
+## Radio roles and quick swap
+
+The two radios are not even named in the host entry. `interfaces.nix` assigns
+roles by bus: the USB wireless radio becomes `wlan_atk` (attacker - injectors
+live on USB and are hot-swappable) and the built-in PCI radio becomes `wlan_ap`
+(the AP). The names are roles, not devices, so attack tooling and `hostapd`
+always target `wlan_atk` / `wlan_ap` and never a chipset.
+
+That makes swapping hardware cheap. Unplug one USB injector and plug another:
+udev renames it `wlan_atk` on `add`, and every command is unchanged. To flip
+which bus plays which role (built-in card as attacker), set
+`wifnix.swapRadioRoles = true` - one boolean, the names stay put, the physical
+cards trade places. Only genuinely odd layouts (two USB radios, no built-in)
+need an explicit `hosts/<name>/hardware-local.nix` with `autoAssignRadios =
+false` and hand-written udev rules. Nothing about a specific box's chipsets
+lives in the tracked platform or host source.
 
 ## How scripts get host values
 
@@ -60,7 +77,9 @@ those, scripts take an interface argument.
 
 ## Example: adding a second box
 
-Copy `hosts/wifnix` to `hosts/laptop`, set its `wifnix.attackerInterface`,
-and `wifnix.ap.*` to that laptop's adapters, drop in its
+Copy `hosts/wifnix` to `hosts/laptop`, drop in its
 `hardware-configuration.nix`, and add `nixosConfigurations.laptop` to
-`flake.nix`. The platform modules do not change.
+`flake.nix`. If the laptop has one USB injector and a built-in card, the radios
+need no config at all - the bus rules assign them. Only an unusual layout needs
+`wifnix.swapRadioRoles` or a `hardware-local.nix`. The platform modules do not
+change.

@@ -15,8 +15,10 @@ only against networks you own or are authorized to test.
 ## (｡ᵕ °ㅁ° ).ᐟ.ᐟ.ᐟ Requirements
 
 - NixOS with flakes enabled.
-- A wifi card that does **monitor mode + injection** (the attacker card).
-- A USB radio that can run as an **AP** (an mt76 dongle here) for the lab target.
+- A USB wifi radio that does **monitor mode + injection** (the attacker,
+  auto-assigned `wlan_atk`). USB injectors are the reliable choice here.
+- A second radio that can host an **AP** on 2.4 GHz for the lab target
+  (a built-in card works, auto-assigned `wlan_ap`).
 - Recommended: a wired link for management, so ssh survives the wireless radios
   going into monitor/AP mode.
 
@@ -35,9 +37,12 @@ sudo nixos-rebuild switch --flake .#wifnix
 ```
 
 The `hostapd` package is rebuilt from source with `CONFIG_WPS`, so the first
-build needs internet. Your own box lives in `hosts/<name>/`; copy `hosts/wifnix`
-and set the `wifnix.*` values for your hardware, then add a
-`nixosConfigurations.<name>` line in `flake.nix`.
+build needs internet. Your own box lives in `hosts/<name>/`; copy `hosts/wifnix`,
+drop in your `hardware-configuration.nix` and ssh key, and add a
+`nixosConfigurations.<name>` line in `flake.nix`. The two radios are assigned
+automatically by bus (USB = attacker, built-in = AP), so most boxes set no radio
+options; see the [reference](docs/reference.md) for `swapRadioRoles` and the
+per-host override.
 
 ## (✿ᴗ͈ˬᴗ͈)⁾⁾ Usage
 
@@ -57,10 +62,10 @@ override.
 
 ### Supported interfaces
 
-| Role | Mode | Set by |
+| Role | Mode | Assigned |
 | :--- | :--- | :--- |
-| Attacker card | managed / monitor / injection | `wifnix.attackerInterface` |
-| AP radio | hostapd AP + WPS | `wifnix.ap.interface`, `wifnix.ap.driver` |
+| Attacker (`wlan_atk`) | managed / monitor / injection | USB wireless radio (auto by bus) |
+| AP (`wlan_ap`) | hostapd AP + WPS | built-in PCI radio (auto by bus) |
 | Management | wired, permanent MAC | any `en*` NIC (auto) |
 
 ### Supported modes

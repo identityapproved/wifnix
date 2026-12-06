@@ -16,18 +16,49 @@ sudo nixos-rebuild switch --flake .#<host>
 Verify: `systemctl status hostapd` is active and `iw dev` shows the AP radio in
 type `AP`.
 
-## The AP radio keeps a wrong or drifting interface name
+## A radio gets the wrong role, or keeps a drifting name
 
-Cause: USB radios enumerate in different order across boots.
+Cause: the default assignment is by bus - USB wireless becomes `wlan_atk`
+(attacker), built-in PCI becomes `wlan_ap` (AP). If your box does not fit that
+layout (two USB radios, no built-in radio), the names land on the wrong cards.
 
-Fix: `interfaces.nix` renames the radio by driver
-(`DRIVERS=="${wifnix.ap.driver}"`), not by slot. Confirm your radio's driver:
+Fix: confirm what each radio is:
 
 ```sh
-ethtool -i <iface> | grep driver
+ls -l /sys/class/net/*/device/subsystem   # ../bus/usb vs ../bus/pci
+iw dev                                     # current names
 ```
 
-Set `wifnix.ap.driver` to that value in your host entry.
+- Built-in card should be the attacker instead? `wifnix.swapRadioRoles = true;`.
+- Anything more specific (pin by MAC or driver): set
+  `wifnix.autoAssignRadios = false;` and add udev rules in
+  `hosts/<host>/hardware-local.nix` (copy the `.example`, `git add -f` it so the
+  flake sees it), naming the radios `wlan_atk` and `wlan_ap`.
+
+## The attacker card associates but reaver never gets M1
+
+Symptom: reaver repeats `Sending EAPOL START` / `Receive timeout occurred`, the
+AP deauthenticates it, and it never prints `Received M1` (so Pixie Dust cannot
+start). A capture on the attacker shows only its own frames (`wlan.sa` = the
+attacker MAC), none sourced from the AP.
+
+Cause: the AP hears the attacker (it associates and deauths it), so transmit
+works - but the attacker card is not receiving the AP's unicast WPS/EAP frames.
+Some otherwise-capable Wi-Fi chipsets have weak or broken monitor-mode
+RX/injection, built-in cards especially.
+
+Fix: use a known-good USB injector as the attacker (it is auto-assigned
+`wlan_atk`) and let the built-in radio host the AP. Confirm which side of the
+exchange you actually receive:
+
+```sh
+sudo tshark -i wlan_atk -w cap.pcapng -f 'ether proto 0x888e'   # while reaver runs
+tshark -r cap.pcapng -Y 'eap||eapol' -T fields -e wlan.sa -e wlan.da \
+  -e eap.code -e wps.message_type
+```
+
+If no row has the AP as `wlan.sa`, that card's monitor RX is the problem; swap
+in a different injector, or run the attack from a second machine against the AP.
 
 ## The attacker card gets grabbed by NetworkManager
 
