@@ -1,6 +1,9 @@
 result
 hosts/*/secrets/ssh-keys.nix
 
+# Per-host radio override (bus heuristic wrong): local-only, git add -f to build.
+hosts/*/hardware-local.nix
+
 # Wi-Fi capture artifacts must never land in this repo.
 *.22000
 *.hccapx

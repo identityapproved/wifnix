@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Put a wifi interface into monitor mode (default wlo1, the attacker card).
-# Read into the `wifi-mon-up` command by modules/wifi.nix.
+# Put a wifi interface into monitor mode (default wlan_atk, the attacker card).
+# Read into the `wifi-mon-up` command by modules/wifnix/monitor.nix.
 set -eu
 
-iface="${1:-wlo1}"
+iface="${1:-wlan_atk}"
 
 ip link set "$iface" down
 # Anonymize the attacker card before it goes on air: fresh random real-vendor

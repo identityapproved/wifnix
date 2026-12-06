@@ -11,7 +11,7 @@ let
     inherit name;
     runtimeInputs = tools;
     text = builtins.replaceStrings
-      [ ''"''${1:-wlo1}"'' ] [ ''"''${1:-${cfg.attackerInterface}}"'' ]
+      [ ''"''${1:-wlan_atk}"'' ] [ ''"''${1:-${cfg.attackerInterface}}"'' ]
       (builtins.readFile (../../scripts/monitor + "/${name}.sh"));
   };
 in

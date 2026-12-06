@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Return a wifi interface to managed mode (default wlo1).
-# Read into the `wifi-mon-down` command by modules/wifi.nix.
+# Return a wifi interface to managed mode (default wlan_atk).
+# Read into the `wifi-mon-down` command by modules/wifnix/monitor.nix.
 set -eu
 
-iface="${1:-wlo1}"
+iface="${1:-wlan_atk}"
 
 ip link set "$iface" down
 # Restore the burned-in MAC that wifi-mon-up randomized, so managed mode is

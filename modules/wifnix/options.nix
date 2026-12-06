@@ -12,8 +12,20 @@
 
     attackerInterface = lib.mkOption {
       type = lib.types.str;
-      default = "wlo1";
-      description = "Wireless card used for attacks (managed / monitor / injection).";
+      default = "wlan_atk";
+      description = "Role name of the card used for attacks (managed / monitor / injection). A stable name, not a physical device: attack tooling always targets it, so swapping hardware changes no command.";
+    };
+
+    autoAssignRadios = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Assign the two radio role names automatically by bus: the USB wireless radio becomes the attacker, the built-in PCI radio the AP. Set false and supply your own udev rules (see hosts/<name>/hardware-local.nix) when that heuristic is wrong.";
+    };
+
+    swapRadioRoles = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Invert the bus-to-role mapping: the built-in PCI radio becomes the attacker and the USB radio the AP. The role names stay put, so this flips the physical cards without changing any downstream command. Only meaningful when autoAssignRadios is true.";
     };
 
     regDomain = lib.mkOption {
@@ -25,13 +37,8 @@
     ap = {
       interface = lib.mkOption {
         type = lib.types.str;
-        default = "netgear_";
-        description = "AP radio interface name (assigned by the udev rename below).";
-      };
-      driver = lib.mkOption {
-        type = lib.types.str;
-        default = "mt76x2u";
-        description = "Kernel driver of the AP USB radio, matched by udev to rename the interface.";
+        default = "wlan_ap";
+        description = "Role name of the radio that hosts the lab AP. A stable name assigned by the bus rules (or your override), not a physical device.";
       };
     };
 
