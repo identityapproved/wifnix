@@ -39,26 +39,46 @@ iw dev                                     # current names
 
 Symptom: reaver repeats `Sending EAPOL START` / `Receive timeout occurred`, the
 AP deauthenticates it, and it never prints `Received M1` (so Pixie Dust cannot
-start). A capture on the attacker shows only its own frames (`wlan.sa` = the
-attacker MAC), none sourced from the AP.
+start). A capture shows the attacker's own frames but nothing sourced from the
+AP.
 
 Cause: the AP hears the attacker (it associates and deauths it), so transmit
-works - but the attacker card is not receiving the AP's unicast WPS/EAP frames.
-Some otherwise-capable Wi-Fi chipsets have weak or broken monitor-mode
-RX/injection, built-in cards especially.
+works - the card just is not receiving the AP's frames. mt76 and some other
+drivers deliver no monitor traffic when the primary interface itself is flipped
+to monitor; they only receive on a dedicated monitor vif.
 
-Fix: use a known-good USB injector as the attacker (it is auto-assigned
-`wlan_atk`) and let the built-in radio host the AP. Confirm which side of the
-exchange you actually receive:
+Fix: `wifi-mon-up` creates that vif (`mon0`) and leaves the base interface down,
+so target `mon0` - not the base - for both the attack and any capture:
 
 ```sh
-sudo tshark -i wlan_atk -w cap.pcapng -f 'ether proto 0x888e'   # while reaver runs
+sudo wifi-mon-up                             # creates mon0 on wlan_atk
+sudo reaver -i mon0 -b <ap-bssid> -c 1 -vv
+```
+
+Confirm you receive the AP's side (run the capture while reaver runs):
+
+```sh
+tshark -i mon0 -w cap.pcapng -f 'ether proto 0x888e'
 tshark -r cap.pcapng -Y 'eap||eapol' -T fields -e wlan.sa -e wlan.da \
   -e eap.code -e wps.message_type
 ```
 
-If no row has the AP as `wlan.sa`, that card's monitor RX is the problem; swap
-in a different injector, or run the attack from a second machine against the AP.
+If no row has the AP as `wlan.sa` even on `mon0`, that card's monitor RX is
+broken on this kernel: swap in a different USB injector (auto-assigned
+`wlan_atk`), or run the attack from a second machine against the AP.
+
+## reaver prints "fopen ... .wpc: Read-only file system"
+
+Symptom: at the end of a run reaver logs `fopen /nix/store/.../var/lib/reaver/
+<BSSID>.wpc: Read-only file system`.
+
+Cause: reaver saves its session file next to the binary, under the read-only
+Nix store. It is non-fatal - the attack still completes and the key is still
+recovered; only resuming an interrupted brute force across runs is lost.
+
+Fix: none needed - ignore it for lab use. Persisting sessions would require
+building reaver with a writable session directory instead of the store default,
+not worth it for a lab target with a known PIN.
 
 ## The attacker card gets grabbed by NetworkManager
 

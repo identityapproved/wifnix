@@ -58,7 +58,8 @@ those, scripts take an interface argument.
 
 - MAC randomization is per use, not a NetworkManager setting, because both
   radios are unmanaged. The AP draws a fresh MAC in `hostapd`'s `preStart`;
-  the attacker card draws one in `wifi-mon-up`. The wired management link keeps
+  the attacker card draws one in `wifi-mon-up`, on the `mon0` monitor vif it
+  creates. The wired management link keeps
   its permanent MAC so ssh never moves. The toggle is
   `wifnix.stealth.macRandomization`.
 - Logs default to RAM only (`journald Storage=volatile`), so a power-off leaves
